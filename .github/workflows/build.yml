@@ -12,6 +12,10 @@ jobs:
       - run: unzip ruwaa-phase3.zip -d project
       - working-directory: project
         run: |
+          F=app/src/main/java/app/ruwaa/Export.kt
+          grep -q '^import androidx.media3.transformer.Composition$' $F || sed -i 's/^import androidx\.media3\.transformer\.\*$/&\nimport androidx.media3.transformer.Composition/' $F
+          G=app/build.gradle.kts
+          grep -q 'com.google.guava' $G || sed -i 's/^\( *\)implementation("androidx.media3:media3-common:1.5.1")/&\n\1implementation("com.google.guava:guava:33.3.1-android")/' $G
           echo "org.gradle.jvmargs=-Xmx4g" >> gradle.properties
           if ! gradle assembleDebug > build.log 2>&1; then
             grep -E -A3 '^e:|error:|CMake Error|What went wrong' build.log | sed "s#$PWD/##g; s#file://##g; s/%/%25/g" | head -n 30 > err.txt
